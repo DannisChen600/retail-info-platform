@@ -429,7 +429,7 @@ th.col-pname,td.col-pname{width:380px;min-width:380px;max-width:380px;white-spac
           <div class="card-head">
             <div>
               <h2>Retailer SO Analysis</h2>
-              <p class="sub">Source: Retailer Sell-Out Report (10 Nov 2026, 2025.01 - 2026.10; Walmart counted as Makro); IC / HiFi 2026.11 and SOH from the TP-Link ASR (1 Dec 2026); 2026.10 from the SMD TECH CC report (9 Nov 2026); South African stores; Makro SOH from the SMD Makro report (9 Nov 2026); Qty / Amount views</p>
+              <p class="sub" id="soSource">Source: Retailer Sell-Out Report (10 Nov 2026, 2025.01 - 2026.10; Walmart counted as Makro); IC / HiFi 2026.11 and SOH from the TP-Link ASR (1 Dec 2026); 2026.10 from the SMD TECH CC report (9 Nov 2026); South African stores; Makro SOH from the SMD Makro report (9 Nov 2026); Qty / Amount views</p>
             </div>
             <div class="toolbar">
               <input id="soSkuFilter" type="text" class="search-input" placeholder="Search SKU (TP-Name)..." oninput="renderSo()">
@@ -1320,6 +1320,7 @@ function fmtQty(v){return Math.round(toNum(v)).toLocaleString('zh-CN');}
 function renderSo(){
   const role=viewRole();
   const custs=SO_ROLE_CUSTS[role]||SO_ROLE_CUSTS.internal;
+  const soSrc=$('#soSource');if(soSrc)soSrc.style.display=(role==='internal')?'':'none';
   const sel=$('#soCustFilter');
   const cur=sel.value||'ALL';
   const opts=['ALL'].concat(custs);
@@ -1385,7 +1386,7 @@ function renderSo(){
   empty.classList.add('hidden');
   $('#soTable').innerHTML=buildTableHtml(cols,r);
   const lasts=custs.filter(c=>filterCust==='ALL'||c===filterCust).map(c=>c+' '+SO_MONTHS[Math.max(0,cmpOf(c)-6)]+'~'+SO_MONTHS[cmpOf(c)-1]);
-  const asof=SO_SEED._sohAsOf||{};
+  const asof=Object.fromEntries(Object.entries(SO_SEED._sohAsOf||{}).filter(e=>custs.indexOf(e[0])>=0));
   $('#soNote').innerHTML='Months show '+lbl+'. Last 6M = each customer\'s latest 6 complete months ('+esc(lasts.join(', '))+'); a month still in progress is not included. SOH '+(Object.keys(asof).length?'as of '+esc(Object.entries(asof).map(e=>e[0]+' '+e[1]).join(', ')):'not available')+'; customers without stock data show –. Months of Stock = SOH ÷ average monthly SO Qty over those 6 months (customers with SOH only).';
   $('#soSummary').innerHTML='<div class="stat-card"><div class="num">'+rows.length+'</div><div class="lbl">SKU Count'+(filterCust!=='ALL'||filterCat!=='ALL'||kw?' (filtered)':'')+' ('+soView+' view)</div></div><div class="stat-card"><div class="num">'+SO_MONTHS.length+'</div><div class="lbl">Months '+SO_MONTHS[0]+' ~ '+SO_MONTHS[SO_MONTHS.length-1]+'</div></div>';
 }
